@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Трекер новостей</string>
+
+    <string name="tab_feed">Лента</string>
+    <string name="tab_bookmarks">Закладки</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="category_technology">Технологии</string>
+    <string name="category_science">Наука</string>
+    <string name="category_sports">Спорт</string>
+
+    <string name="refresh">Обновить</string>
+    <string name="retry">Повторить</string>
+    <string name="back">Назад</string>
+    <string name="add_bookmark">Добавить в закладки</string>
+    <string name="remove_bookmark">Убрать из закладок</string>
+    <string name="share">Поделиться</string>
+    <string name="open_source">Читать в источнике</string>
+    <string name="no_browser">На устройстве нет браузера</string>
+    <string name="read_mark">Прочитано</string>
+
+    <string name="read_today">Прочитано сегодня: %1$d</string>
+    <string name="updated_at">Обновлено %1$s</string>
+    <string name="showing_saved">Показаны сохранённые новости. %1$s</string>
+    <string name="feed_empty">По этой теме пока нет новостей. Попробуйте обновить ленту позже.</string>
+    <string name="feed_empty_response">Сервер не прислал новых статей.</string>
+    <string name="bookmarks_empty">Здесь появятся статьи, которые вы сохраните. Нажмите на значок закладки в ленте.</string>
+    <string name="article_missing">Этой статьи больше нет в сохранённых.</string>
+
+    <string name="error_no_internet">Нет подключения к интернету.</string>
+    <string name="error_timeout">Сервер не ответил вовремя.</string>
+    <string name="error_api_key">Ключ GNews не указан или неверен. Проверьте GNEWS_API_KEY в local.properties.</string>
+    <string name="error_limit">Лимит запросов к GNews исчерпан. Попробуйте позже.</string>
+    <string name="error_server">На сервере новостей ошибка. Попробуйте позже.</string>
+    <string name="error_bad_response">Не удалось разобрать ответ сервера.</string>
+
+    <string name="settings_digest">Утренний дайджест</string>
+    <string name="settings_digest_hint">Уведомление с непрочитанными новостями раз в день</string>
+    <string name="settings_digest_time">Время</string>
+    <string name="settings_digest_categories">Темы дайджеста</string>
+    <string name="settings_digest_now">Прислать дайджест сейчас</string>
+    <string name="settings_permission_denied">Уведомления запрещены. Разрешите их в настройках приложения.</string>
+    <string name="settings_open_system">Открыть настройки уведомлений</string>
+    <string name="settings_language">Язык новостей</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">Английский</string>
+    <string name="settings_source">Новости предоставляет GNews. На бесплатном тарифе статьи приходят с задержкой 12 часов.</string>
+    <string name="ok">Готово</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="digest_channel">Утренний дайджест</string>
+    <string name="digest_title">Новости на сегодня</string>
+    <string name="digest_empty">Непрочитанных новостей нет</string>
+</resources>

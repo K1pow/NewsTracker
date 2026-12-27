@@ -7,6 +7,7 @@ import com.group6.newstracker.domain.NewsLanguage
 import com.group6.newstracker.settings.SettingsRepository
 import com.group6.newstracker.settings.UserSettings
 import com.group6.newstracker.ui.settings.SettingsViewModel
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -28,6 +29,7 @@ class DigestTest {
         override suspend fun setDigestCategories(categories: Set<Category>) =
             settings.update { it.copy(digestCategories = categories) }
         override suspend fun setLanguage(language: NewsLanguage) = settings.update { it.copy(language = language) }
+        override suspend fun setDigestDays(days: Set<DayOfWeek>) = settings.update { it.copy(digestDays = days) }
     }
 
     private class FakeScheduler : DigestScheduler {
@@ -63,6 +65,12 @@ class DigestTest {
         viewModel.setDigestTime(LocalTime.of(9, 30))
         viewModel.setDigestEnabled(false)
         assertEquals(listOf("schedule 07:00", "schedule 09:30", "cancel"), scheduler.log)
+    }
+
+    @Test
+    fun `last digest day cannot be removed`() {
+        DayOfWeek.entries.forEach(viewModel::toggleDigestDay)
+        assertEquals(setOf(DayOfWeek.SUNDAY), settings.settings.value.digestDays)
     }
 
     @Test

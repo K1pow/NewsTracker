@@ -39,6 +39,7 @@
     <string name="settings_digest">Утренний дайджест</string>
     <string name="settings_digest_hint">Уведомление с непрочитанными новостями раз в день</string>
     <string name="settings_digest_time">Время</string>
+    <string name="settings_digest_days">Дни недели</string>
     <string name="settings_digest_categories">Темы дайджеста</string>
     <string name="settings_digest_now">Прислать дайджест сейчас</string>
     <string name="settings_permission_denied">Уведомления запрещены. Разрешите их в настройках приложения.</string>

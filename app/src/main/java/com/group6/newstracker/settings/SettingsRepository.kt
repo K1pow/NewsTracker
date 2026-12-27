@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.group6.newstracker.domain.Category
 import com.group6.newstracker.domain.NewsLanguage
+import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,7 @@ data class UserSettings(
     val digestTime: LocalTime = LocalTime.of(8, 0),
     val digestCategories: Set<Category> = Category.entries.toSet(),
     val language: NewsLanguage = NewsLanguage.RUSSIAN,
+    val digestDays: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
 )
 
 interface SettingsRepository {
@@ -28,6 +30,7 @@ interface SettingsRepository {
     suspend fun setDigestTime(time: LocalTime)
     suspend fun setDigestCategories(categories: Set<Category>)
     suspend fun setLanguage(language: NewsLanguage)
+    suspend fun setDigestDays(days: Set<DayOfWeek>)
 }
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -46,6 +49,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
                 ?.let { saved -> Category.entries.filter { it.name in saved }.toSet() }
                 ?: defaults.digestCategories,
             language = NewsLanguage.entries.find { it.code == prefs[LANGUAGE] } ?: defaults.language,
+            digestDays = prefs[DIGEST_DAYS]
+                ?.let { saved -> DayOfWeek.entries.filter { it.name in saved }.toSet() }
+                ?: defaults.digestDays,
         )
     }
 
@@ -65,7 +71,12 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         store.edit { it[LANGUAGE] = language.code }
     }
 
+    override suspend fun setDigestDays(days: Set<DayOfWeek>) {
+        store.edit { prefs -> prefs[DIGEST_DAYS] = days.map { it.name }.toSet() }
+    }
+
     private companion object {
+        val DIGEST_DAYS = stringSetPreferencesKey("digest_days")
         val DIGEST_ENABLED = booleanPreferencesKey("digest_enabled")
         val DIGEST_MINUTE_OF_DAY = intPreferencesKey("digest_minute_of_day")
         val DIGEST_CATEGORIES = stringSetPreferencesKey("digest_categories")

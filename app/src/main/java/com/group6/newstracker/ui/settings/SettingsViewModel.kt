@@ -7,6 +7,7 @@ import com.group6.newstracker.domain.Category
 import com.group6.newstracker.domain.NewsLanguage
 import com.group6.newstracker.settings.SettingsRepository
 import com.group6.newstracker.settings.UserSettings
+import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,15 @@ class SettingsViewModel(
             val current = settings.settings.first().digestCategories
             val updated = if (category in current) current - category else current + category
             if (updated.isNotEmpty()) settings.setDigestCategories(updated)
+        }
+    }
+
+    /** Последний день снять нельзя: для полного отключения есть переключатель. */
+    fun toggleDigestDay(day: DayOfWeek) {
+        viewModelScope.launch {
+            val current = settings.settings.first().digestDays
+            val updated = if (day in current) current - day else current + day
+            if (updated.isNotEmpty()) settings.setDigestDays(updated)
         }
     }
 

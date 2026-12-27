@@ -8,6 +8,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,7 +55,10 @@ import com.group6.newstracker.settings.UserSettings
 import com.group6.newstracker.ui.common.LoadingView
 import com.group6.newstracker.ui.common.appViewModelFactory
 import com.group6.newstracker.ui.common.label
+import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.format.TextStyle
+import java.util.Locale
 
 private enum class PendingAction { ENABLE, SEND_NOW }
 
@@ -106,6 +112,7 @@ fun SettingsRoute(
                 },
                 onTimeChange = viewModel::setDigestTime,
                 onCategoryToggle = viewModel::toggleDigestCategory,
+                onDayToggle = viewModel::toggleDigestDay,
                 onLanguageChange = viewModel::setLanguage,
                 onSendNow = { withPermission(PendingAction.SEND_NOW) },
                 onOpenSystemSettings = {
@@ -127,6 +134,7 @@ private fun SettingsContent(
     onDigestToggle: (Boolean) -> Unit,
     onTimeChange: (LocalTime) -> Unit,
     onCategoryToggle: (Category) -> Unit,
+    onDayToggle: (DayOfWeek) -> Unit,
     onLanguageChange: (NewsLanguage) -> Unit,
     onSendNow: () -> Unit,
     onOpenSystemSettings: () -> Unit,
@@ -182,6 +190,9 @@ private fun SettingsContent(
             Text(settings.digestTime.toString(), color = MaterialTheme.colorScheme.primary)
         }
 
+        SectionTitle(R.string.settings_digest_days)
+        DayChips(selected = settings.digestDays, onToggle = onDayToggle)
+
         SectionTitle(R.string.settings_digest_categories)
         Category.entries.forEach { category ->
             val checked = category in settings.digestCategories
@@ -220,6 +231,21 @@ private fun SettingsContent(
                 onTimeChange(it)
             },
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DayChips(selected: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
+    val russian = Locale.forLanguageTag("ru")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DayOfWeek.entries.forEach { day ->
+            FilterChip(
+                selected = day in selected,
+                onClick = { onToggle(day) },
+                label = { Text(day.getDisplayName(TextStyle.SHORT_STANDALONE, russian)) },
+            )
+        }
     }
 }
 

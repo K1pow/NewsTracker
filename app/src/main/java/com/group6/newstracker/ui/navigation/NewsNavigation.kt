@@ -20,6 +20,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -64,7 +65,7 @@ private enum class TopLevel(
 
 /** Узкий экран: панель снизу. Широкий (от 600dp): панель сбоку. */
 @Composable
-fun NewsNavigation() {
+fun NewsNavigation(articleToOpen: String? = null, onArticleOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = TopLevel.entries.find { item ->
@@ -96,6 +97,8 @@ fun NewsNavigation() {
                     }
                     NewsNavHost(
                         navController,
+                        articleToOpen,
+                        onArticleOpened,
                         Modifier
                             .weight(1f)
                             .consumeWindowInsets(usedInsets),
@@ -119,7 +122,12 @@ fun NewsNavigation() {
 }
 
 @Composable
-private fun NewsNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+private fun NewsNavHost(
+    navController: NavHostController,
+    articleToOpen: String?,
+    onArticleOpened: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val openArticle: (String) -> Unit = { id ->
         navController.navigate(DetailsDestination(id)) { launchSingleTop = true }
     }
@@ -132,6 +140,17 @@ private fun NewsNavHost(navController: NavHostController, modifier: Modifier = M
                 articleId = entry.toRoute<DetailsDestination>().articleId,
                 onBack = { navController.popBackStack() },
             )
+        }
+    }
+
+    // Эффект стоит после NavHost: к этому моменту граф навигации уже задан.
+    LaunchedEffect(articleToOpen) {
+        if (articleToOpen != null) {
+            // Открытую статью убираем: с launchSingleTop осталась бы её старая ViewModel.
+            navController.navigate(DetailsDestination(articleToOpen)) {
+                popUpTo<DetailsDestination> { inclusive = true }
+            }
+            onArticleOpened()
         }
     }
 }

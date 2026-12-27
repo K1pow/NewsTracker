@@ -95,13 +95,31 @@ class RemoteNewsSourceTest {
             401 to NewsError.API_KEY,
             403 to NewsError.LIMIT_REACHED,
             429 to NewsError.LIMIT_REACHED,
-            500 to NewsError.SERVER,
-            400 to NewsError.BAD_RESPONSE,
+            400 to NewsError.BAD_REQUEST,
         )
         expected.forEach { (code, error) ->
             respond("{}", code)
             assertFails(error)
         }
+        // По одному запросу на код: повторов не было.
+        assertEquals(expected.size, server.requestCount)
+    }
+
+    @Test
+    fun `retries after 500`() {
+        respond("{}", 500)
+        respond("""{"articles":[{"title":"A","url":"https://example.com/a","publishedAt":"2026-01-15T06:30:00Z"}]}""")
+
+        assertEquals(1, load().size)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `gives up after two retries`() {
+        repeat(3) { respond("{}", 500) }
+
+        assertFails(NewsError.SERVER)
+        assertEquals(3, server.requestCount)
     }
 
     @Test

@@ -15,6 +15,8 @@ import com.group6.newstracker.domain.Category
 import com.group6.newstracker.domain.NewsError
 import com.group6.newstracker.domain.NewsException
 import com.group6.newstracker.domain.NewsLanguage
+import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -43,7 +45,12 @@ class DigestWorkerTest {
     private val app = ApplicationProvider.getApplicationContext<TestNewsApp>()
     private val notifications = app.getSystemService(NotificationManager::class.java)
 
-    private fun runWorker(manual: Boolean = false) = runBlocking {
+    private val allDays = DayOfWeek.entries.toSet()
+    private val allDaysButToday get() = allDays - LocalDate.now().dayOfWeek
+
+    // Дни задаются в каждом запуске: DataStore может сохраняться между тестами.
+    private fun runWorker(manual: Boolean = false, days: Set<DayOfWeek> = allDays) = runBlocking {
+        app.container.settings.setDigestDays(days)
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val result = TestListenableWorkerBuilder<DigestWorker>(app)
             .setInputData(workDataOf(DigestWorker.KEY_MANUAL to manual))
@@ -60,6 +67,31 @@ class DigestWorkerTest {
         app.serverArticles = listOf(article("old", 5), article("new", 1))
         runWorker()
         assertEquals("Статья new", shownText())
+    }
+
+    @Test
+    fun `daily digest is silent on disabled day`() {
+        app.serverArticles = listOf(article("new"))
+        runWorker(days = allDaysButToday)
+        assertEquals(0, notifications.activeNotifications.size)
+    }
+
+    @Test
+    fun `manual digest works on disabled day`() {
+        app.serverArticles = listOf(article("new"))
+        runWorker(manual = true, days = allDaysButToday)
+        assertEquals("Статья new", shownText())
+    }
+
+    @Test
+    fun `notification opens first article`() {
+        app.serverArticles = listOf(article("old", 5), article("new", 1))
+        runWorker()
+        val pending = notifications.activeNotifications.single().notification.contentIntent
+        assertEquals(
+            article("new").id,
+            shadowOf(pending).savedIntent.getStringExtra(MainActivity.EXTRA_ARTICLE_ID),
+        )
     }
 
     @Test

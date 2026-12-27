@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.group6.newstracker.NewsApp
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 
 class DigestWorker(
@@ -13,13 +14,17 @@ class DigestWorker(
 
     override suspend fun doWork(): Result {
         val container = (applicationContext as NewsApp).container
-        val categories = container.settings.settings.first().digestCategories
+        val settings = container.settings.settings.first()
+        val isManual = inputData.getBoolean(KEY_MANUAL, false)
+
+        // Выключенный день пропускаем до обращения к сети. Кнопка «Прислать сейчас» работает всегда.
+        if (!isManual && LocalDate.now().dayOfWeek !in settings.digestDays) return Result.success()
+        val categories = settings.digestCategories
 
         // Ошибка обновления не мешает дайджесту: возьмём то, что уже есть в базе.
         categories.forEach { container.news.refresh(it, force = false) }
 
         val articles = container.news.getUnread(categories, MAX_HEADLINES)
-        val isManual = inputData.getBoolean(KEY_MANUAL, false)
         if (articles.isNotEmpty() || isManual) {
             DigestNotifier(applicationContext).show(articles)
         }

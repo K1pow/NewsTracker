@@ -21,8 +21,14 @@ class DetailsViewModel(
     private val news: NewsRepository,
 ) : ViewModel() {
 
+    /** Обновление ленты может удалить открытую статью из базы. Читателю она остаётся видна. */
+    private var lastShown: Article? = null
+
     val uiState: StateFlow<DetailsUiState> = news.observeArticle(articleId)
-        .map { article -> article?.let(DetailsUiState::Content) ?: DetailsUiState.Missing }
+        .map { article ->
+            lastShown = article ?: lastShown
+            lastShown?.let(DetailsUiState::Content) ?: DetailsUiState.Missing
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailsUiState.Loading)
 
     init {
@@ -30,7 +36,10 @@ class DetailsViewModel(
     }
 
     fun toggleBookmark(article: Article) {
-        viewModelScope.launch { news.setBookmarked(article.id, !article.isBookmarked) }
+        viewModelScope.launch {
+            // Вместе с закладкой возвращаем статью: в базе её уже может не быть.
+            if (article.isBookmarked) news.setBookmarked(article.id, false) else news.restoreBookmark(article)
+        }
     }
 
     fun saveNote(article: Article, note: String) {

@@ -29,10 +29,19 @@ class DigestNotifier(private val context: Context) {
             ),
         )
 
+        // CLEAR_TOP + SINGLE_TOP: уже открытое приложение получит onNewIntent, а не вторую копию экрана.
+        val intent = Intent(context, MainActivity::class.java)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
+            )
+        articles.firstOrNull()?.let { intent.putExtra(MainActivity.EXTRA_ARTICLE_ID, it.id) }
+
         val openApp = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java),
+            intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val style = NotificationCompat.InboxStyle()

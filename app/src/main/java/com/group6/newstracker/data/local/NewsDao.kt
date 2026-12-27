@@ -51,6 +51,13 @@ interface NewsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addBookmark(bookmark: BookmarkEntity)
 
+    /** Статью тоже возвращаем: обновление ленты могло уже удалить её, а закладка ссылается на неё ключом. */
+    @Transaction
+    suspend fun restoreBookmark(article: ArticleEntity, bookmark: BookmarkEntity) {
+        upsertArticles(listOf(article))
+        addBookmark(bookmark)
+    }
+
     @Query("DELETE FROM bookmarks WHERE articleId = :articleId")
     suspend fun removeBookmark(articleId: String)
 

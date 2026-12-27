@@ -29,6 +29,9 @@ data class FeedUiState(
     /** null, если последняя попытка обновления прошла успешно. */
     val error: NewsError? = null,
     val serverSentNothing: Boolean = false,
+    val showUnreadOnly: Boolean = false,
+    /** Статьи в теме есть, но фильтр скрыл все: они уже прочитаны. */
+    val allRead: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,6 +44,7 @@ class FeedViewModel(
 
     private val category = MutableStateFlow(Category.TECHNOLOGY)
     private val refreshState = MutableStateFlow(RefreshState(isRefreshing = true))
+    private val unreadOnly = MutableStateFlow(false)
     private var refreshJob: Job? = null
 
     private val startOfToday = LocalDate.now(clock).atStartOfDay(clock.zone).toInstant()
@@ -52,15 +56,19 @@ class FeedViewModel(
                 news.observeLastRefresh(selected),
                 news.observeReadCount(startOfToday),
                 refreshState,
-            ) { articles, lastRefresh, readToday, refresh ->
+                unreadOnly,
+            ) { articles, lastRefresh, readToday, refresh, onlyUnread ->
+                val visible = if (onlyUnread) articles.filterNot { it.isRead } else articles
                 FeedUiState(
                     category = selected,
-                    articles = articles,
+                    articles = visible,
                     lastRefresh = lastRefresh,
                     readToday = readToday,
                     isRefreshing = refresh.isRefreshing,
                     error = (refresh.result as? RefreshResult.Failed)?.error,
                     serverSentNothing = refresh.result == RefreshResult.Empty,
+                    showUnreadOnly = onlyUnread,
+                    allRead = visible.isEmpty() && articles.isNotEmpty(),
                 )
             }
         }
@@ -71,6 +79,10 @@ class FeedViewModel(
         if (selected == category.value) return
         category.value = selected
         load(force = false)
+    }
+
+    fun setUnreadOnly(enabled: Boolean) {
+        unreadOnly.value = enabled
     }
 
     /** Вызывается при каждом появлении экрана. Свежий кэш повторно не загружается. */

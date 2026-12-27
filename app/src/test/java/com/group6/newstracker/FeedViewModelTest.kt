@@ -43,6 +43,7 @@ class FeedViewModelTest {
         override suspend fun setBookmarked(id: String, bookmarked: Boolean) {
             bookmarked.let { this.bookmarked += id to it }
         }
+        override suspend fun restoreBookmark(article: Article) = Unit
         override suspend fun setNote(id: String, note: String) = Unit
         override suspend fun markRead(id: String) = Unit
         override suspend fun getUnread(categories: Set<Category>, limit: Int) = emptyList<Article>()
@@ -88,6 +89,34 @@ class FeedViewModelTest {
         assertEquals(listOf(article("sport")), state.articles)
         assertNull(state.error)
         assertFalse(state.isRefreshing)
+    }
+
+    @Test
+    fun `unread filter shows only unread articles`() = runTest {
+        val readArticle = article("read").copy(isRead = true)
+        val unreadArticle = article("unread").copy(isRead = false)
+        repository.feeds.value = mapOf(Category.TECHNOLOGY to listOf(readArticle, unreadArticle))
+        collectState()
+
+        viewModel.setUnreadOnly(true)
+        assertTrue(state.showUnreadOnly)
+        assertEquals(listOf(unreadArticle), state.articles)
+        assertFalse(state.allRead)
+
+        viewModel.setUnreadOnly(false)
+        assertEquals(2, state.articles.size)
+    }
+
+    @Test
+    fun `all read is not the same as empty feed`() = runTest {
+        repository.feeds.value = mapOf(Category.TECHNOLOGY to listOf(article("read").copy(isRead = true)))
+        collectState()
+        viewModel.setUnreadOnly(true)
+        assertTrue(state.allRead)
+
+        viewModel.selectCategory(Category.SPORTS)
+        assertTrue(state.showUnreadOnly)
+        assertFalse(state.allRead)
     }
 
     @Test

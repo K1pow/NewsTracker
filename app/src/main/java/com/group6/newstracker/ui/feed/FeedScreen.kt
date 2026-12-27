@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +30,7 @@ import com.group6.newstracker.R
 import com.group6.newstracker.domain.Article
 import com.group6.newstracker.domain.Category
 import com.group6.newstracker.ui.common.ArticleGrid
-import com.group6.newstracker.ui.common.LoadingView
+import com.group6.newstracker.ui.common.LoadingSkeleton
 import com.group6.newstracker.ui.common.MessageView
 import com.group6.newstracker.ui.common.appViewModelFactory
 import com.group6.newstracker.ui.common.label
@@ -52,6 +53,7 @@ fun FeedRoute(
         onRefresh = viewModel::refresh,
         onArticleClick = onArticleClick,
         onBookmarkClick = viewModel::toggleBookmark,
+        onUnreadOnlyChange = viewModel::setUnreadOnly,
     )
 }
 
@@ -63,6 +65,7 @@ fun FeedScreen(
     onRefresh: () -> Unit,
     onArticleClick: (String) -> Unit,
     onBookmarkClick: (Article) -> Unit,
+    onUnreadOnlyChange: (Boolean) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -90,6 +93,12 @@ fun FeedScreen(
                     )
                 }
             }
+            FilterChip(
+                selected = state.showUnreadOnly,
+                onClick = { onUnreadOnlyChange(!state.showUnreadOnly) },
+                label = { Text(stringResource(R.string.filter_unread)) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             FeedContent(state, onRefresh, onArticleClick, onBookmarkClick)
         }
     }
@@ -117,7 +126,19 @@ private fun FeedContent(
             )
         }
 
-        state.isRefreshing -> LoadingView()
+        // Шапка остаётся: в ней видны ошибка обновления и счётчик прочитанного.
+        state.allRead -> PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Column {
+                Column(Modifier.padding(16.dp)) { FeedHeader(state) }
+                MessageView(stringResource(R.string.unread_empty))
+            }
+        }
+
+        state.isRefreshing -> LoadingSkeleton()
         state.error != null -> MessageView(stringResource(state.error.message), onRetry = onRefresh)
         else -> MessageView(stringResource(R.string.feed_empty), onRetry = onRefresh)
     }

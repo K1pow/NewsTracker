@@ -70,6 +70,9 @@ class OfflineFirstNewsRepository(
         if (bookmarked) dao.addBookmark(BookmarkEntity(id, clock.millis())) else dao.removeBookmark(id)
     }
 
+    override suspend fun restoreBookmark(article: Article) =
+        dao.restoreBookmark(article.toEntity(), BookmarkEntity(article.id, clock.millis(), article.note))
+
     override suspend fun setNote(id: String, note: String) =
         dao.updateBookmarkNote(id, note.trim())
 

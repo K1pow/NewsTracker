@@ -55,4 +55,7 @@
     <string name="digest_empty">Непрочитанных новостей нет</string>
     <string name="note_label">Заметка</string>
     <string name="note_save">Сохранить заметку</string>
+    <string name="filter_unread">Только непрочитанные</string>
+    <string name="unread_empty">Все новости по этой теме уже прочитаны.</string>
+    <string name="undo">Вернуть</string>
 </resources>

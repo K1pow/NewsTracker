@@ -32,4 +32,8 @@ class DetailsViewModel(
     fun toggleBookmark(article: Article) {
         viewModelScope.launch { news.setBookmarked(article.id, !article.isBookmarked) }
     }
+
+    fun saveNote(article: Article, note: String) {
+        viewModelScope.launch { news.setNote(article.id, note) }
+    }
 }

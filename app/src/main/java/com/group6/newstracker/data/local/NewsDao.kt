@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.Flow
 private const val SELECT_ARTICLE = """
     SELECT a.*,
         EXISTS(SELECT 1 FROM bookmarks b WHERE b.articleId = a.id) AS isBookmarked,
-        EXISTS(SELECT 1 FROM read_marks r WHERE r.articleId = a.id) AS isRead
+        EXISTS(SELECT 1 FROM read_marks r WHERE r.articleId = a.id) AS isRead,
+        (SELECT n.note FROM bookmarks n WHERE n.articleId = a.id) AS note
     FROM articles a
 """
 
@@ -52,6 +53,13 @@ interface NewsDao {
 
     @Query("DELETE FROM bookmarks WHERE articleId = :articleId")
     suspend fun removeBookmark(articleId: String)
+
+    @Query("UPDATE bookmarks SET note = :note WHERE articleId = :articleId")
+    suspend fun updateBookmarkNote(articleId: String, note: String)
+
+    /** Отметки статей, которые ещё лежат в базе, остаются: иначе они снова станут непрочитанными. */
+    @Query("DELETE FROM read_marks WHERE readAt < :threshold AND articleId NOT IN (SELECT id FROM articles)")
+    suspend fun deleteReadMarksBefore(threshold: Long)
 
     /** Повторное открытие статьи не меняет время первого прочтения. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)

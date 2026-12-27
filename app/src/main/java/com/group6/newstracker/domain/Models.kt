@@ -25,6 +25,7 @@ data class Article(
     val publishedAt: Instant,
     val isBookmarked: Boolean = false,
     val isRead: Boolean = false,
+    val note: String = "",
 )
 
 enum class NewsError {

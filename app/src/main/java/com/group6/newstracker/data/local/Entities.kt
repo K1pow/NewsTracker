@@ -1,5 +1,6 @@
 package com.group6.newstracker.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -52,6 +53,7 @@ data class FeedItemEntity(
 data class BookmarkEntity(
     @PrimaryKey val articleId: String,
     val savedAt: Long,
+    @ColumnInfo(defaultValue = "''") val note: String = "",
 )
 
 /** Без внешнего ключа: счётчик прочитанного не должен уменьшаться при очистке кэша. */
@@ -73,6 +75,7 @@ data class ArticleWithFlags(
     @Embedded val article: ArticleEntity,
     val isBookmarked: Boolean,
     val isRead: Boolean,
+    val note: String?,
 )
 
 fun ArticleWithFlags.toDomain() = Article(
@@ -85,6 +88,7 @@ fun ArticleWithFlags.toDomain() = Article(
     publishedAt = Instant.ofEpochMilli(article.publishedAt),
     isBookmarked = isBookmarked,
     isRead = isRead,
+    note = note.orEmpty(),
 )
 
 fun Article.toEntity() = ArticleEntity(

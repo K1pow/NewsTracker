@@ -17,6 +17,7 @@ interface NewsRepository {
     /** При [force] = false запрос уходит, только если кэш устарел. */
     suspend fun refresh(category: Category, force: Boolean): RefreshResult
     suspend fun setBookmarked(id: String, bookmarked: Boolean)
+    suspend fun setNote(id: String, note: String)
     suspend fun markRead(id: String)
     suspend fun getUnread(categories: Set<Category>, limit: Int): List<Article>
 }

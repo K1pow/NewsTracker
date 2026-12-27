@@ -43,6 +43,7 @@ class FeedViewModelTest {
         override suspend fun setBookmarked(id: String, bookmarked: Boolean) {
             bookmarked.let { this.bookmarked += id to it }
         }
+        override suspend fun setNote(id: String, note: String) = Unit
         override suspend fun markRead(id: String) = Unit
         override suspend fun getUnread(categories: Set<Category>, limit: Int) = emptyList<Article>()
     }

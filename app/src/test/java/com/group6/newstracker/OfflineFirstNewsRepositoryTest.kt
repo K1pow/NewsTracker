@@ -117,6 +117,33 @@ class OfflineFirstNewsRepositoryTest {
     }
 
     @Test
+    fun `note is saved with bookmark`() = runBlocking {
+        refresh(article("a"))
+        repository.setBookmarked(article("a").id, true)
+        repository.setNote(article("a").id, "  прочитать позже  ")
+        assertEquals("прочитать позже", repository.observeBookmarks().first().single().note)
+    }
+
+    @Test
+    fun `read marks older than 30 days are deleted`() = runBlocking {
+        repository.markRead(article("old").id)
+        clock.now += Duration.ofDays(2)
+        repository.markRead(article("recent").id)
+        clock.now += Duration.ofDays(29)
+        refresh()
+        assertEquals(1, repository.observeReadCount(NOW).first())
+    }
+
+    @Test
+    fun `old read mark stays while article is in database`() = runBlocking {
+        refresh(article("a"))
+        repository.markRead(article("a").id)
+        clock.now += Duration.ofDays(31)
+        refresh(article("a"))
+        assertTrue(feed().single().isRead)
+    }
+
+    @Test
     fun `read articles are counted and excluded from digest`() = runBlocking {
         refresh(article("a", 1), article("b", 2))
         repository.markRead(article("a").id)

@@ -52,4 +52,6 @@
     <string name="digest_channel">Утренний дайджест</string>
     <string name="digest_title">Новости на сегодня</string>
     <string name="digest_empty">Непрочитанных новостей нет</string>
+    <string name="note_label">Заметка</string>
+    <string name="note_save">Сохранить заметку</string>
 </resources>

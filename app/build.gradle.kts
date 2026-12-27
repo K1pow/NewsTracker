@@ -24,8 +24,8 @@ android {
         applicationId = "com.group6.newstracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "GNEWS_API_KEY", "\"$newsApiKey\"")
         buildConfigField("String", "GNEWS_BASE_URL", "\"$newsBaseUrl\"")
     }

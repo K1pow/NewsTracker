@@ -48,6 +48,7 @@ class OfflineFirstNewsRepository(
         dao.observeReadCount(since.toEpochMilli())
 
     override suspend fun refresh(category: Category, force: Boolean): RefreshResult {
+        dao.deleteReadMarksBefore(clock.millis() - READ_MARK_LIFETIME.toMillis())
         val language = currentLanguage()
         if (!force && isFresh(category, language)) return RefreshResult.NotNeeded
 
@@ -69,6 +70,9 @@ class OfflineFirstNewsRepository(
         if (bookmarked) dao.addBookmark(BookmarkEntity(id, clock.millis())) else dao.removeBookmark(id)
     }
 
+    override suspend fun setNote(id: String, note: String) =
+        dao.updateBookmarkNote(id, note.trim())
+
     override suspend fun markRead(id: String) = dao.addReadMark(ReadMarkEntity(id, clock.millis()))
 
     override suspend fun getUnread(categories: Set<Category>, limit: Int): List<Article> =
@@ -83,5 +87,6 @@ class OfflineFirstNewsRepository(
     companion object {
         /** Бережёт дневной лимит API: переключение тем не тратит лишние запросы. */
         val CACHE_LIFETIME: Duration = Duration.ofMinutes(30)
+        val READ_MARK_LIFETIME: Duration = Duration.ofDays(30)
     }
 }

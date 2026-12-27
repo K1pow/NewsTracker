@@ -34,6 +34,7 @@
     <string name="error_limit">Лимит запросов к GNews исчерпан. Попробуйте позже.</string>
     <string name="error_server">На сервере новостей ошибка. Попробуйте позже.</string>
     <string name="error_bad_response">Не удалось разобрать ответ сервера.</string>
+    <string name="error_bad_request">Неверный запрос. Проверьте параметры поиска.</string>
 
     <string name="settings_digest">Утренний дайджест</string>
     <string name="settings_digest_hint">Уведомление с непрочитанными новостями раз в день</string>

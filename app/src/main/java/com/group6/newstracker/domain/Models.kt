@@ -34,6 +34,7 @@ enum class NewsError {
     LIMIT_REACHED,
     SERVER,
     BAD_RESPONSE,
+    BAD_REQUEST,
 }
 
 class NewsException(val error: NewsError, cause: Throwable? = null) : Exception(error.name, cause)

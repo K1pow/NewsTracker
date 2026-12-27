@@ -35,6 +35,7 @@ val NewsError.message: Int
         NewsError.LIMIT_REACHED -> R.string.error_limit
         NewsError.SERVER -> R.string.error_server
         NewsError.BAD_RESPONSE -> R.string.error_bad_response
+        NewsError.BAD_REQUEST -> R.string.error_bad_request
     }
 
 // Весь интерфейс на русском, поэтому и даты всегда русские.
